@@ -1,0 +1,6 @@
+interface:
+  display_name: "Don't Trust Claude.md"
+  short_description: "Zero-trust verification for CLAUDE.md and Claude output"
+  default_prompt: "Use $dont-trust-claude-md to audit CLAUDE.md and Claude-produced files or claims, establish an independently verified source of truth, and update memory."
+policy:
+  allow_implicit_invocation: true

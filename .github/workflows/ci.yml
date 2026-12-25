@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.10", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Run unit and integration tests
+        run: python3 -m unittest discover -s tests -v
+
+      - name: Smoke test installer in isolated home
+        run: |
+          TMP_HOME="$(mktemp -d)"
+          python3 install.py --home "$TMP_HOME" --mode copy
+          python3 install.py --home "$TMP_HOME" --status
+          test -f "$TMP_HOME/.gemini/config/skills/dont-trust-claude-md/SKILL.md"
+          test -f "$TMP_HOME/.codex/skills/dont-trust-claude-md/SKILL.md"
+          test ! -e "$TMP_HOME/.claude"
+          python3 install.py --home "$TMP_HOME" --uninstall
+          rm -rf "$TMP_HOME"
